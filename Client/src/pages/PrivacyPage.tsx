@@ -9,7 +9,7 @@ import Seo, { breadcrumbs } from "../components/Seo";
  * localStorage keys in src/lib/planCache.ts and AuthPage. Update this page
  * when any of those change.
  */
-const LAST_UPDATED = "5 October 2026";
+const LAST_UPDATED = "4 December 2026";
 
 /*
  * The site owner's contact address for privacy questions. Left empty until
@@ -53,6 +53,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
         <li><strong>OpenAI</strong> generates AI replies and plans. When you use an AI feature, your message, any attached photo, and the relevant parts of your profile and recent check-ins are sent to OpenAI to produce the answer.</li>
         <li><strong>Google</strong>, only if you choose "Continue with Google", to sign you in.</li>
         <li><strong>Render and Cloudflare</strong> host and deliver the website itself.</li>
+        <li><strong>Google Fonts</strong> serves the site's fonts. Your browser requests them from Google, which receives your IP address.</li>
       </ul>
     ),
   },
