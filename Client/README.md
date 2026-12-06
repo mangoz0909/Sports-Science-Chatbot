@@ -167,6 +167,8 @@ same thing — redeploy the function.
 `ai-chat` and `ai-complete` read `OPENAI_API_KEY`, `SUPABASE_URL`,
 `SUPABASE_ANON_KEY` and the comma-separated `ALLOWED_ORIGINS` from the function
 environment. `delete-account` additionally needs `SUPABASE_SERVICE_ROLE_KEY`.
+`ai-chat` and `ai-complete` use it too, to refund the AI quota when an OpenAI
+call fails; without it the failed request still counts against the daily limit.
 The client never holds an OpenAI key.
 
 `tsconfig.json` includes only `src`, so `tsc --noEmit` never sees these files.
