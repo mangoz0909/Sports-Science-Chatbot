@@ -171,6 +171,16 @@ environment. `delete-account` additionally needs `SUPABASE_SERVICE_ROLE_KEY`.
 call fails; without it the failed request still counts against the daily limit.
 The client never holds an OpenAI key.
 
+Both functions use one model, set by the optional `OPENAI_MODEL` function
+setting (default `gpt-6-luna`; the code is in `supabase/functions/_shared/model.ts`).
+OpenAI switches `gpt-4o-mini` off on 14 January 2027. Until then
+`OPENAI_MODEL=gpt-4o-mini` brings the old model back without a code change.
+To change it:
+
+```bash
+npx supabase secrets set OPENAI_MODEL=gpt-6-luna
+```
+
 `tsconfig.json` includes only `src`, so `tsc --noEmit` never sees these files.
 They are type-checked separately, against each function's own `deno.json` —
 which is how Supabase deploys them, one function to one config:

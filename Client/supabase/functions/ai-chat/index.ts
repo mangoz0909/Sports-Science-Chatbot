@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { consumeQuota, refundQuota } from "../_shared/quota.ts";
 import { allowedOrigins } from "../_shared/cors.ts";
 import { YOUTH_AND_EATING_RULES } from "../_shared/safetyRules.ts";
+import { modelOptions, resolveModel } from "../_shared/model.ts";
 
 type RequestBody = {
   message?: unknown;
@@ -38,6 +39,7 @@ type OpenAIResponseBody = {
       content?: string | null;
       tool_calls?: OpenAIToolCall[];
     };
+    finish_reason?: string | null;
   }>;
   error?: {
     message?: string;
@@ -70,7 +72,7 @@ const IMAGE_DATA_URL_PATTERN =
 /*
  * "low" downsamples to 512x512 and bills a flat, much smaller number of input
  * tokens than "high", which tiles the image and can cost an order of magnitude
- * more per photo on gpt-4o-mini. Low is accurate enough for what this app gets
+ * more per photo on the model. Low is accurate enough for what this app gets
  * asked about — meals, gym equipment, posture, a plan written on paper. Flip
  * this to "high" only if reading fine print (nutrition labels) becomes a real
  * use case, and expect the per-image cost to jump accordingly.
@@ -303,12 +305,14 @@ async function requestCompletion(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        // OPENAI_MODEL, default gpt-6-luna; see ../_shared/model.ts.
+        ...modelOptions(resolveModel(Deno.env.get("OPENAI_MODEL")), {
+          maxOutputTokens: 1200,
+          temperature: 0.6,
+        }),
         messages: conversation,
         tools: TOOLS,
         tool_choice: allowTools ? "auto" : "none",
-        temperature: 0.6,
-        max_tokens: 1200,
       }),
     },
   );
@@ -930,6 +934,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     ];
 
     let reply = "";
+    let lastFinishReason: string | null = null;
     const toolsUsed: string[] = [];
 
     /*
@@ -981,6 +986,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
 
       const assistantMessage = completion.data.choices?.[0]?.message;
+      lastFinishReason = completion.data.choices?.[0]?.finish_reason ?? null;
 
       if (!assistantMessage) {
         break;
@@ -1019,6 +1025,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error(
         "No reply even with tool calls disabled. Tools used:",
         toolsUsed.join(", ") || "none",
+        "Last finish_reason:",
+        lastFinishReason ?? "none",
       );
 
       await refundOnce();

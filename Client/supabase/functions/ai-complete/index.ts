@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { consumeQuota, refundQuota } from "../_shared/quota.ts";
 import { allowedOrigins, DEFAULT_ALLOWED_ORIGINS } from "../_shared/cors.ts";
 import { YOUTH_AND_EATING_RULES } from "../_shared/safetyRules.ts";
+import { modelOptions, resolveModel } from "../_shared/model.ts";
 
 // Origins that may call this function come from ../_shared/cors.ts: set
 // ALLOWED_ORIGINS (comma-separated) in the function's environment when the app
@@ -332,7 +333,11 @@ Deno.serve(async (req: Request) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "gpt-4o-mini",
+          // OPENAI_MODEL, default gpt-6-luna; see ../_shared/model.ts.
+          ...modelOptions(resolveModel(Deno.env.get("OPENAI_MODEL")), {
+            maxOutputTokens: maxTokens,
+            temperature,
+          }),
           messages: [
             {
               role: "system",
@@ -343,8 +348,6 @@ Deno.serve(async (req: Request) => {
               content: prompt,
             },
           ],
-          temperature,
-          max_tokens: maxTokens,
         }),
       },
     );
@@ -370,6 +373,10 @@ Deno.serve(async (req: Request) => {
       openAiData?.choices?.[0]?.message?.content?.trim();
 
     if (!result) {
+      console.error(
+        "Empty AI reply. finish_reason:",
+        openAiData?.choices?.[0]?.finish_reason ?? "none",
+      );
       throw new PublicError("The AI returned an empty response.", 502);
     }
 

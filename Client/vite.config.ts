@@ -60,5 +60,8 @@ export default defineConfig({
     css: false,
     // Vitest picks up e2e/build directories otherwise.
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // The edge functions import supabase-js as "npm:..." (Deno). Tests that
+    // run a function's handler (src/lib/aiModel.test.ts) read it from node_modules.
+    alias: { "npm:@supabase/supabase-js@2": "@supabase/supabase-js" },
   },
 });

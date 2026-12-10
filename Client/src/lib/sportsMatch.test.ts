@@ -1,6 +1,6 @@
 import { matchResponseToMarkdown } from "./sportsMatch";
 
-// The shape gpt-4o-mini reaches for when it answers the Sports Match brief as
+// The shape the model reaches for when it answers the Sports Match brief as
 // data instead of prose.
 const jsonAnswer = {
   top_5_recommended_sports: [

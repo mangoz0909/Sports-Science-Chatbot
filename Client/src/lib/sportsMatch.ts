@@ -1,9 +1,9 @@
 import { cleanJsonResponse } from "./aiJson";
 
 /*
- * Sports Match renders the model's reply as Markdown, but gpt-4o-mini answers
+ * Sports Match renders the model's reply as Markdown, but the model answers
  * the "top 5 / match percentage / explanation" brief as JSON often enough to
- * matter — the call runs at temperature 0.7, so one click could come back as
+ * matter — the answer is not the same every time, so one click could come back as
  * Markdown and the next as a JSON object, which the result card printed brace
  * by brace. The prompt now asks for Markdown explicitly; this is the backstop
  * for when the model answers in JSON anyway. It is kept dependency free so the
