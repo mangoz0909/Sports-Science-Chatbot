@@ -67,16 +67,53 @@ export function takeReturnPath(): string | null {
  * True when the athlete has not finished the survey. Throws on a query error;
  * callers decide whether that blocks sign-in.
  */
+const ONBOARDING_SKIP_STORAGE_PREFIX = "sportscience:onboarding_skipped:";
+
+export function markOnboardingSkippedLocally(userId: string): void {
+  try {
+    window.localStorage.setItem(`${ONBOARDING_SKIP_STORAGE_PREFIX}${userId}`, "true");
+  } catch {
+    // Storage can be unavailable in private or restricted browser contexts.
+  }
+}
+
+function onboardingSkippedLocally(userId: string): boolean {
+  try {
+    return window.localStorage.getItem(`${ONBOARDING_SKIP_STORAGE_PREFIX}${userId}`) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function isMissingOnboardingSkippedColumn(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const value = error as { code?: string; message?: string };
+  return value.code === "42703" ||
+    value.code === "PGRST204" ||
+    /column .*onboarding_skipped.* does not exist/i.test(value.message ?? "");
+}
+
 export async function needsOnboarding(userId: string): Promise<boolean> {
-  const { data: profile, error } = await supabase
+  if (onboardingSkippedLocally(userId)) return false;
+
+  const result = await supabase
     .from("profiles")
     .select("primary_sport, experience_level, main_goal, onboarding_skipped")
     .eq("id", userId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (!result.error) return needsOnboardingFromProfile(result.data);
 
-  return needsOnboardingFromProfile(profile);
+  if (!isMissingOnboardingSkippedColumn(result.error)) throw result.error;
+
+  const fallback = await supabase
+    .from("profiles")
+    .select("primary_sport, experience_level, main_goal")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (fallback.error) throw fallback.error;
+  return needsOnboardingFromProfile(fallback.data);
 }
 
 export function needsOnboardingFromProfile(

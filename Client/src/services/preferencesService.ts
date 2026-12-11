@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabaseClient";
 import { getCurrentUser, requireCurrentUser } from "../lib/currentUser";
+import { markOnboardingSkippedLocally } from "../lib/postLogin";
 
 export type UserPreferences = {
   primary_sport: string;
@@ -82,7 +83,7 @@ export async function saveUserPreferences(preferences: Partial<UserPreferences>)
   // Upsert rather than update: a user who signed up with email confirmation
   // never got a profiles row created, so `.update()` matched zero rows and
   // `.single()` failed the whole survey with an opaque PGRST116.
-  const { data, error } = await supabase
+  const result = await supabase
     .from("profiles")
     .upsert(
       {
@@ -96,9 +97,29 @@ export async function saveUserPreferences(preferences: Partial<UserPreferences>)
     .select()
     .single();
 
-  if (error) throw error;
+  if (!result.error) return result.data;
 
-  return data;
+  const missingColumn = result.error.code === "42703" ||
+    result.error.code === "PGRST204" ||
+    /column .*onboarding_skipped.* does not exist/i.test(result.error.message ?? "");
+
+  if (!missingColumn) throw result.error;
+
+  const fallback = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        ...preferences,
+        id: user.id,
+        email: user.email,
+      },
+      { onConflict: "id" }
+    )
+    .select()
+    .single();
+
+  if (fallback.error) throw fallback.error;
+  return fallback.data;
 }
 
 export async function skipOnboarding() {
@@ -106,7 +127,7 @@ export async function skipOnboarding() {
     "You must be logged in to skip onboarding."
   );
 
-  const { data, error } = await supabase
+  const result = await supabase
     .from("profiles")
     .upsert(
       {
@@ -119,7 +140,30 @@ export async function skipOnboarding() {
     .select()
     .single();
 
-  if (error) throw error;
+  if (!result.error) {
+    markOnboardingSkippedLocally(user.id);
+    return result.data;
+  }
 
-  return data;
+  const missingColumn = result.error.code === "42703" ||
+    result.error.code === "PGRST204" ||
+    /column .*onboarding_skipped.* does not exist/i.test(result.error.message ?? "");
+
+  if (!missingColumn) throw result.error;
+
+  const fallback = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        id: user.id,
+        email: user.email,
+      },
+      { onConflict: "id" }
+    )
+    .select()
+    .single();
+
+  if (fallback.error) throw fallback.error;
+  markOnboardingSkippedLocally(user.id);
+  return fallback.data;
 }
