@@ -43,12 +43,12 @@ export const font = {
   mono: '"IBM Plex Mono", ui-monospace, Consolas, monospace', // numbers, routes, indexes
 } as const;
 
-/** Type scale. Display sizes are fluid; everything else is fixed. */
+/** Type scale. Display sizes use fixed responsive steps. */
 export const type = {
-  hero: { fontFamily: font.display, fontWeight: 700, lineHeight: 0.95, letterSpacing: "-0.01em", fontSize: "clamp(3rem, 8.5vw, 6.5rem)", textTransform: "uppercase" as const },
-  h2: { fontFamily: font.display, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.005em", fontSize: "clamp(2rem, 4.5vw, 3.25rem)", textTransform: "uppercase" as const },
+  hero: { fontFamily: font.display, fontWeight: 700, lineHeight: 0.95, letterSpacing: "-0.01em", fontSize: { xs: "2.75rem", sm: "3.5rem", md: "4.25rem", lg: "5.75rem" }, textTransform: "uppercase" as const },
+  h2: { fontFamily: font.display, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.005em", fontSize: { xs: "2rem", sm: "2.25rem", md: "3.25rem" }, textTransform: "uppercase" as const },
   h3: { fontFamily: font.body, fontWeight: 600, lineHeight: 1.3, fontSize: "1.25rem" },
-  lead: { fontFamily: font.body, fontWeight: 400, lineHeight: 1.55, fontSize: "clamp(1.0625rem, 1.6vw, 1.25rem)" },
+  lead: { fontFamily: font.body, fontWeight: 400, lineHeight: 1.55, fontSize: { xs: "1.0625rem", sm: "1.125rem", md: "1.25rem" } },
   body: { fontFamily: font.body, fontWeight: 400, lineHeight: 1.6, fontSize: "1rem" },
   label: { fontFamily: font.mono, fontWeight: 500, lineHeight: 1.4, fontSize: "0.8125rem", letterSpacing: "0.02em" },
   data: { fontFamily: font.mono, fontWeight: 500, fontVariantNumeric: "tabular-nums" },

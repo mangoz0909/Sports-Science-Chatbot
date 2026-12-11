@@ -24,7 +24,7 @@ export default function WorkspacesSection() {
       <Frame>
         <Reveal>
           <SectionHead index="02" title="Everything in the app" id="workspaces-title">
-            Move between AI support and analytics. Each one is a page you can open now.
+            Explore the demo workspaces now; personal check-ins require an account.
           </SectionHead>
         </Reveal>
 

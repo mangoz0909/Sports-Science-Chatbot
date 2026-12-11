@@ -59,10 +59,10 @@ No gradients anywhere, and no second accent.
 
 | Role | Font | Weight | Size |
 |---|---|---|---|
-| `hero` | Barlow Condensed, uppercase | 700 | `clamp(3rem, 8.5vw, 6.5rem)`, line-height 0.95 |
-| `h2` | Barlow Condensed, uppercase | 700 | `clamp(2rem, 4.5vw, 3.25rem)` |
+| `hero` | Barlow Condensed, uppercase | 700 | 2.75rem / 3.5rem / 4.25rem / 5.75rem at `xs` / `sm` / `md` / `lg`, line-height 0.95 |
+| `h2` | Barlow Condensed, uppercase | 700 | 2rem / 2.25rem / 3.25rem at `xs` / `sm` / `md` |
 | `h3` | Barlow | 600 | 1.25rem |
-| `lead` | Barlow | 400 | `clamp(1.0625rem, 1.6vw, 1.25rem)` |
+| `lead` | Barlow | 400 | 1.0625rem / 1.125rem / 1.25rem at `xs` / `sm` / `md` |
 | `body` | Barlow | 400 | 1rem / 1.6 |
 | `label` | IBM Plex Mono | 500 | 0.8125rem — indexes, routes, "example" tags |
 | `data` | IBM Plex Mono, tabular nums | 500 | inherits — every number |

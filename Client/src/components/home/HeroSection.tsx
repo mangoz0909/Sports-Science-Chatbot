@@ -27,10 +27,9 @@ export default function HeroSection() {
           id="hero-title"
           sx={{
             ...type.hero,
-            fontSize: { xs: "clamp(2.5rem, 12vw, 3rem)", sm: type.hero.fontSize },
             m: 0,
             color: color.ink,
-            maxWidth: "14ch",
+            maxWidth: "20ch",
           }}
         >
           Make athlete decisions easier to understand.

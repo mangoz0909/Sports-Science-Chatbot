@@ -9,7 +9,7 @@ export default function FinalCtaSection() {
     <Box component="section" aria-labelledby="cta-title" sx={{ bgcolor: color.ink, color: color.onInk, py: { xs: 8, md: 12 } }}>
       <Frame>
         <Reveal>
-          <Box component="h2" id="cta-title" sx={{ ...type.hero, fontSize: "clamp(2.5rem, 6vw, 4.5rem)", m: 0, maxWidth: "20ch" }}>
+          <Box component="h2" id="cta-title" sx={{ ...type.hero, fontSize: { xs: "2.5rem", sm: "3.5rem", md: "4.5rem" }, m: 0, maxWidth: "20ch" }}>
             Start with tomorrow morning&rsquo;s <Box component="span" sx={{ whiteSpace: "nowrap" }}>check-in.</Box>
           </Box>
           <Box component="p" sx={{ ...type.lead, m: 0, mt: 3, color: color.onInk2, maxWidth: "48ch" }}>
