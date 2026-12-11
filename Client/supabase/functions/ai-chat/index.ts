@@ -1,6 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { consumeQuota, refundQuota } from "../_shared/quota.ts";
 import { allowedOrigins } from "../_shared/cors.ts";
+import { YOUTH_AND_EATING_RULES } from "../_shared/safetyRules.ts";
+import { modelOptions, resolveModel } from "../_shared/model.ts";
 
 type RequestBody = {
   message?: unknown;
@@ -37,6 +39,7 @@ type OpenAIResponseBody = {
       content?: string | null;
       tool_calls?: OpenAIToolCall[];
     };
+    finish_reason?: string | null;
   }>;
   error?: {
     message?: string;
@@ -69,7 +72,7 @@ const IMAGE_DATA_URL_PATTERN =
 /*
  * "low" downsamples to 512x512 and bills a flat, much smaller number of input
  * tokens than "high", which tiles the image and can cost an order of magnitude
- * more per photo on gpt-4o-mini. Low is accurate enough for what this app gets
+ * more per photo on the model. Low is accurate enough for what this app gets
  * asked about — meals, gym equipment, posture, a plan written on paper. Flip
  * this to "high" only if reading fine print (nutrition labels) becomes a real
  * use case, and expect the per-image cost to jump accordingly.
@@ -302,12 +305,14 @@ async function requestCompletion(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        // OPENAI_MODEL, default gpt-6-luna; see ../_shared/model.ts.
+        ...modelOptions(resolveModel(Deno.env.get("OPENAI_MODEL")), {
+          maxOutputTokens: 1200,
+          temperature: 0.6,
+        }),
         messages: conversation,
         tools: TOOLS,
         tool_choice: allowTools ? "auto" : "none",
-        temperature: 0.6,
-        max_tokens: 1200,
       }),
     },
   );
@@ -507,6 +512,7 @@ OPERATOR RULES — these are absolute and apply to every response:
   straight away.
 - Never give guidance that knowingly conflicts with a stated injury, medical
   restriction, allergy, or intolerance.
+${YOUTH_AND_EATING_RULES}
 `.trim();
 
 /*
@@ -582,6 +588,10 @@ USING THE ATHLETE'S DATA:
 - For questions about the "last", "latest" or "recent" check-in, request at
   least the last 14 days and answer from the newest row, saying its date when
   it is not today. Only say there is no check-in data if that range is empty.
+- A check-in's injury_risk is a 0-100 score the app calculates from the
+  athlete's own ratings (pain, soreness, fatigue, training intensity, sleep
+  quality and hydration). It is not a measured or validated injury prediction:
+  never present it as a probability, a percentage chance or a medical estimate.
 - If no profile exists, tell the athlete to complete the onboarding survey.
 - If the athlete's current message conflicts with the saved profile, trust
   the current message.
@@ -652,6 +662,26 @@ async function getAthleteProfile(
     ]),
   );
 }
+
+/**
+ * A client that runs as the service role, used for the quota refund only.
+ *
+ * refund_ai_quota is not executable by signed-in users (migration
+ * 20261127000000, bug hunt V4-05): when it was, any account could call it
+ * through the API after every request and keep its daily counter at zero.
+ * Only this function's own failure path refunds, at most once per request.
+ * Null when the key is not set; refundQuota then skips the refund.
+ */
+function serviceRoleClient(supabaseUrl: string) {
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+  return serviceRoleKey
+    ? createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    : null;
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -804,7 +834,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return jsonResponse({ error: quota.message }, quota.status, corsHeaders);
     }
 
-    refundCharge = () => refundQuota(supabase);
+    refundCharge = () => refundQuota(serviceRoleClient(supabaseUrl), user.id);
 
     const requestedChatType =
       typeof body.chatType === "string"
@@ -904,6 +934,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     ];
 
     let reply = "";
+    let lastFinishReason: string | null = null;
     const toolsUsed: string[] = [];
 
     /*
@@ -955,6 +986,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
 
       const assistantMessage = completion.data.choices?.[0]?.message;
+      lastFinishReason = completion.data.choices?.[0]?.finish_reason ?? null;
 
       if (!assistantMessage) {
         break;
@@ -993,6 +1025,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error(
         "No reply even with tool calls disabled. Tools used:",
         toolsUsed.join(", ") || "none",
+        "Last finish_reason:",
+        lastFinishReason ?? "none",
       );
 
       await refundOnce();

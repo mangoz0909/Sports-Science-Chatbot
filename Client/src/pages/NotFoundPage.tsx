@@ -25,7 +25,7 @@ export default function NotFoundPage() {
             fontSize: { xs: "5rem", md: "8rem" },
             fontWeight: 950,
             lineHeight: 1,
-            color: "#e2e8f0",
+            color: "#64748b",
             letterSpacing: -4,
           }}
         >

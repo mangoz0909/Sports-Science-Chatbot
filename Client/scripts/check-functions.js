@@ -48,7 +48,6 @@ function findFunctions() {
 function resolveDeno() {
   const probe = spawnSync("deno", ["--version"], {
     stdio: "ignore",
-    shell: true,
   });
 
   if (probe.status === 0) return { command: "deno", prefix: [] };
@@ -83,7 +82,6 @@ function main() {
 
     const result = spawnSync(deno.command, args, {
       stdio: "inherit",
-      shell: true,
     });
 
     if (result.status !== 0) failed.push(fn.name);
