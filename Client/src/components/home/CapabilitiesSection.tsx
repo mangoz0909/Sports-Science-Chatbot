@@ -100,7 +100,14 @@ export default function CapabilitiesSection() {
           <ProductShot shot={shots.match} Icon={SportsTennisIcon} title="Sports Match" beside sx={{ gridColumn: { sm: "span 6", md: "span 7" }, mt: { sm: 4, md: 6 } }}>
             Find sports that match your goals, intensity, and team, contact, and skill preferences.
           </ProductShot>
-          <Box sx={{ gridColumn: { sm: "1 / -1", md: "span 5" }, mt: { sm: 4, md: 6 }, borderTop: `1px solid ${color.ruleOnInk}`, pt: 2 }}>
+          {/* No screen backs this claim, so it is a framed text card that fills its row rather than a bare caption. */}
+          <Box
+            sx={{
+              gridColumn: { sm: "1 / -1", md: "span 5" }, mt: { sm: 4, md: 6 }, alignSelf: "stretch",
+              border: `1px solid ${color.ruleOnInk}`, borderRadius: `${radius.lg}px`, p: { xs: 2.5, md: 3 },
+              display: "flex", flexDirection: "column", justifyContent: "center",
+            }}
+          >
             <Claim Icon={PsychologyOutlinedIcon} title="Mental support" source="Sports Health AI">
               Support confidence, stress control, emotional regulation, and pre-game focus.
             </Claim>

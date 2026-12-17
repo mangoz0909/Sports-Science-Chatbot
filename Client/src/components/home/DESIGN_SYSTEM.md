@@ -113,7 +113,7 @@ See motion. Don't nest them, don't stagger them, don't use in the hero.
 | Section | Pattern | Replaces |
 |---|---|---|
 | Hero | Headline, lead and actions beside a real **check-in sheet**: the readiness score and advice, worked out by `lib/checkInScores.ts` (shared with `DailyCheckIn.tsx`), then the answers it came from, as sliders a visitor can move; nothing is saved | Pills, stat row, blobs, hand-written coach note |
-| What it helps with | Ink band: each claim has an icon, and all but Mental support sit with a crop of the real guest page that backs them (`public/landing`, demo data; retake when those pages change) | Four icon cards and a three-column band that repeated them |
+| What it helps with | Ink band: each claim has an icon, and all but Mental support sit with a crop of the real guest page that backs them (`public/landing`, demo data; Mental support has no screen, so it is a framed text card that fills its row; retake when those pages change) | Four icon cards and a three-column band that repeated them |
 | Everything in the app | Index table: name, description, arrow — whole row is the link | Seven cards with coloured bars and bobbing icons |
 | Closing | Ink band, left-aligned headline, one button + one text link, half a tennis court drawn in rule lines on the right | Rounded panel with circles and a bouncing ball |
 

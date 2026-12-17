@@ -184,6 +184,25 @@ function dedupeHead(expectedCanonical) {
   });
 }
 
+/**
+ * Stamps the capture with its route and tags the page's own content, so the
+ * route guard in index.html can hide it when the host serves this file at a
+ * different URL (every unknown path falls back to the homepage HTML). Also adds
+ * a loader that only shows in that case; React replaces both on mount.
+ */
+function markForRoute(route) {
+  document.documentElement.setAttribute("data-prerendered-route", route);
+  const main = document.getElementById("main-content");
+  if (!main) return;
+  [...main.children].forEach((el) => el.setAttribute("data-prerendered-content", ""));
+  const loader = document.createElement("div");
+  loader.setAttribute("data-boot-loader", "");
+  loader.setAttribute("role", "status");
+  loader.setAttribute("aria-label", "Loading");
+  loader.appendChild(document.createElement("span"));
+  main.appendChild(loader);
+}
+
 async function prerenderRoute(browser, origin, route) {
   const expected = `${SITE_URL}${route}`;
   const page = await browser.newPage();
@@ -238,6 +257,7 @@ async function prerenderRoute(browser, origin, route) {
     if (revealed) console.log(`    ~   ${route}: revealed ${revealed} still-animating element(s)`);
 
     await page.evaluate(writeOutStyles);
+    await page.evaluate(markForRoute, route);
 
     const html = await page.content();
     const meta = await page.evaluate(() => ({
