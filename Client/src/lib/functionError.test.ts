@@ -21,6 +21,18 @@ describe("functionErrorMessage", () => {
     );
   });
 
+  it("does not name missing server settings to the athlete", async () => {
+    for (const sent of [
+      "OpenAI server configuration is missing.",
+      "Supabase server configuration is missing.",
+      "Server configuration error",
+    ]) {
+      await expect(functionErrorMessage(httpError(500, { error: sent }), "fallback")).resolves.toBe(
+        "AI is temporarily unavailable. Please try again later."
+      );
+    }
+  });
+
   it("does not show supabase-js's own placeholder to the user", async () => {
     // No body to read: the placeholder is useless, so the caller's fallback wins.
     const error = new Error("Edge Function returned a non-2xx status code");

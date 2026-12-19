@@ -25,6 +25,12 @@ export async function functionErrorMessage(
       const message = (body as { error?: unknown } | null)?.error;
 
       if (typeof message === "string" && message.trim()) {
+        // An older deployed function named its missing server settings
+        // ("OpenAI server configuration is missing."). That is for us, not
+        // for the athlete.
+        if (/server configuration/i.test(message)) {
+          return "AI is temporarily unavailable. Please try again later.";
+        }
         return message.trim();
       }
     } catch {

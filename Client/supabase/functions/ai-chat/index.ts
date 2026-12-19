@@ -741,7 +741,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
 
       return jsonResponse(
-        { error: "Supabase server configuration is missing." },
+        { error: "AI is temporarily unavailable. Please try again later." },
         500,
         corsHeaders,
       );
@@ -751,7 +751,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error("Missing OPENAI_API_KEY.");
 
       return jsonResponse(
-        { error: "OpenAI server configuration is missing." },
+        { error: "AI is temporarily unavailable. Please try again later." },
         500,
         corsHeaders,
       );
